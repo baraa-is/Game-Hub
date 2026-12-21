@@ -12,8 +12,8 @@ const [search ,setSearch] = useState("");
   const [games ,setGames] = useState<any[]>([]);
   const [loading ,setLoading] = useState(false);
   const [searched ,setSearched] = useState(false);
-  
-
+  const [error, setError] = useState(false); 
+ 
 
 
   const handleKeyDown = (event : any) =>{
@@ -24,13 +24,23 @@ const [search ,setSearch] = useState("");
   
  async function searchGames() {
 
- 
+     setGames([]);
+     setError(false);
      setLoading(true);
      setSearched(true);
-     const response = await fetch(url);
-     const data = await response.json();
-     setGames(data.results)
-  setLoading(false);
+      try{
+      const response = await fetch(url);
+      if(!response.ok){throw new Error("bad response")};
+      const data = await response.json();
+      setGames(data.results)
+     }catch(error){
+      setError(true);
+      console.log(error);
+     }finally{
+      setLoading(false);
+     }
+     
+    
   
 
  }
@@ -46,7 +56,8 @@ const [search ,setSearch] = useState("");
     <button onClick={searchGames} className='inputBtn'>search</button>
    </div>
    {loading && <p>loading...</p>}
-   {searched && !loading && games.length===0 && <p>game not found</p>}
+   {searched && !loading && !error && games.length===0 && <p>game not found</p>}
+   {searched && error && <p>a unexpected error has appeared</p>}
    <div className='holderContainer'>
     {games.map((game)=>(
       <GameCard key={game.id} game={game}/>
